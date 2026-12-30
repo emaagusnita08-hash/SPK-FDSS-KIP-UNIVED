@@ -233,28 +233,89 @@ if portal.startswith("🌐"):
             st.plotly_chart(fig_b, use_container_width=True, theme=None)
 
         with col_g2:
-            fig_h = px.histogram(
-                df_pub, x="indeks_fuzzy", color="kategori_keputusan", nbins=18,
-                title="Sebaran Indeks Defuzzifikasi Centroid"
+            # Mengelompokkan data per kategori dengan urutan yang rapi (rendah ke tinggi)
+            urutan_kat = [
+                "GUGUR ADMINISTRATIF",
+                "KURANG LAYAK",
+                "DIPERTIMBANGKAN",
+                "LAYAK",
+                "SANGAT LAYAK"
+            ]
+            label_singkat = {
+                "GUGUR ADMINISTRATIF": "Gugur",
+                "KURANG LAYAK": "Kurang<br>Layak",
+                "DIPERTIMBANGKAN": "Dipertim-<br>bangkan",
+                "LAYAK": "Layak",
+                "SANGAT LAYAK": "Sangat<br>Layak"
+            }
+            warna_batang = {
+                "GUGUR ADMINISTRATIF": "#FFA94D",  # Oranye lembut
+                "KURANG LAYAK": "#A78BFA",         # Ungu lembut
+                "DIPERTIMBANGKAN": "#38D9A9",      # Hijau mint
+                "LAYAK": "#FF6B6B",                # Merah koral
+                "SANGAT LAYAK": "#4DABF7"          # Biru langit
+            }
+
+            df_bar2 = df_pub["kategori_keputusan"].value_counts().reindex(urutan_kat, fill_value=0).reset_index()
+            df_bar2.columns = ["Kategori", "Jumlah"]
+            df_bar2["Label"] = df_bar2["Kategori"].map(label_singkat)
+
+            fig_h = px.bar(
+                df_bar2,
+                x="Label",
+                y="Jumlah",
+                color="Kategori",
+                color_discrete_map=warna_batang,
+                text="Jumlah",
+                title="Diagram Jumlah Pendaftar per Kategori Keputusan"
             )
+
+            # Memberi garis tepi (border) hitam tegas di setiap batang
+            fig_h.update_traces(
+                marker_line_color="#000000",
+                marker_line_width=1.8,
+                width=0.52,
+                textposition="outside",
+                textfont=dict(color="#0B192C", size=12, family="Inter, sans-serif")
+            )
+
+            # Mengatur sumbu hitam tegas, garis putus-putus horizontal, dan latar putih bersih
+            max_y = int(df_bar2["Jumlah"].max()) if len(df_bar2) > 0 else 10
             fig_h.update_layout(
                 plot_bgcolor="#FFFFFF",
                 paper_bgcolor="#FFFFFF",
-                font=dict(color="#0B192C"),
-                title=dict(font=dict(color="#0B192C", size=15)),
+                showlegend=False,
+                bargap=0.35,
+                margin=dict(l=55, r=25, t=60, b=65),
+                font=dict(color="#0B192C", family="Inter, sans-serif"),
+                title=dict(
+                    text="<b>Diagram Jumlah Pendaftar per Kategori Keputusan</b>",
+                    x=0.5,
+                    xanchor="center",
+                    font=dict(color="#0B192C", size=14)
+                ),
                 xaxis=dict(
-                    title=dict(text="indeks_fuzzy", font=dict(color="#0B192C")),
-                    tickfont=dict(color="#0B192C"),
-                    gridcolor="#E2E8F0"
+                    title=dict(text="<b>Kategori Keputusan</b>", font=dict(color="#0B192C", size=12)),
+                    tickfont=dict(color="#0B192C", size=11),
+                    showline=True,
+                    linewidth=2,
+                    linecolor="#000000",
+                    showgrid=False
                 ),
                 yaxis=dict(
-                    title=dict(text="count", font=dict(color="#0B192C")),
-                    tickfont=dict(color="#0B192C"),
-                    gridcolor="#E2E8F0"
-                ),
-                legend=dict(
-                    font=dict(color="#0B192C"),
-                    title=dict(text="kategori_keputusan", font=dict(color="#0B192C"))
+                    title=dict(text="<b>Banyak Pendaftar</b>", font=dict(color="#0B192C", size=12)),
+                    tickfont=dict(color="#0B192C", size=11),
+                    showline=True,
+                    linewidth=2,
+                    linecolor="#000000",
+                    showgrid=True,
+                    gridcolor="#64748B",
+                    gridwidth=1,
+                    griddash="dash",
+                    range=[0, max_y + max(5, int(max_y * 0.2))],
+                    zeroline=True,
+                    zerolinecolor="#000000",
+                    zerolinewidth=2
                 )
             )
             st.plotly_chart(fig_h, use_container_width=True, theme=None)
