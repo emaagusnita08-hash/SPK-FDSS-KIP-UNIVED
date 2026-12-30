@@ -204,6 +204,8 @@ if portal.startswith("🌐"):
     t1, t2 = st.tabs(["📊 Distribusi Keputusan FDSS", "🔎 Cek Status Kelulusan (NIK Dimasking)"])
     with t1:
         col_g1, col_g2 = st.columns(2)
+
+        # --- DIAGRAM KIRI: TOTAL PENDAFTAR PER KATEGORI ---
         with col_g1:
             kc = df_pub["kategori_keputusan"].value_counts().reset_index()
             kc.columns = ["Kategori", "Jumlah"]
@@ -232,78 +234,52 @@ if portal.startswith("🌐"):
             fig_b.update_traces(textfont=dict(color="#FFFFFF", size=12))
             st.plotly_chart(fig_b, use_container_width=True, theme=None)
 
+        # --- DIAGRAM KANAN: SEBARAN INDEKS FUZZY (GAYA DIAGRAM BATANG RAPI) ---
         with col_g2:
-            # Mengelompokkan data per kategori dengan urutan yang rapi (rendah ke tinggi)
-            urutan_kat = [
-                "GUGUR ADMINISTRATIF",
-                "KURANG LAYAK",
-                "DIPERTIMBANGKAN",
-                "LAYAK",
-                "SANGAT LAYAK"
-            ]
-            label_singkat = {
-                "GUGUR ADMINISTRATIF": "Gugur",
-                "KURANG LAYAK": "Kurang<br>Layak",
-                "DIPERTIMBANGKAN": "Dipertim-<br>bangkan",
-                "LAYAK": "Layak",
-                "SANGAT LAYAK": "Sangat<br>Layak"
+            warna_kategori = {
+                "SANGAT LAYAK": "#4DABF7",
+                "LAYAK": "#FF6B6B",
+                "DIPERTIMBANGKAN": "#38D9A9",
+                "KURANG LAYAK": "#A78BFA",
+                "GUGUR ADMINISTRATIF": "#FFA94D"
             }
-            warna_batang = {
-                "GUGUR ADMINISTRATIF": "#FFA94D",  # Oranye lembut
-                "KURANG LAYAK": "#A78BFA",         # Ungu lembut
-                "DIPERTIMBANGKAN": "#38D9A9",      # Hijau mint
-                "LAYAK": "#FF6B6B",                # Merah koral
-                "SANGAT LAYAK": "#4DABF7"          # Biru langit
-            }
-
-            df_bar2 = df_pub["kategori_keputusan"].value_counts().reindex(urutan_kat, fill_value=0).reset_index()
-            df_bar2.columns = ["Kategori", "Jumlah"]
-            df_bar2["Label"] = df_bar2["Kategori"].map(label_singkat)
-
-            fig_h = px.bar(
-                df_bar2,
-                x="Label",
-                y="Jumlah",
-                color="Kategori",
-                color_discrete_map=warna_batang,
-                text="Jumlah",
-                title="Diagram Jumlah Pendaftar per Kategori Keputusan"
+            fig_h = px.histogram(
+                df_pub,
+                x="indeks_fuzzy",
+                color="kategori_keputusan",
+                color_discrete_map=warna_kategori,
+                nbins=18,
+                title="Sebaran Indeks Defuzzifikasi Centroid"
             )
-
-            # Memberi garis tepi (border) hitam tegas di setiap batang
             fig_h.update_traces(
                 marker_line_color="#000000",
-                marker_line_width=1.8,
-                width=0.52,
-                textposition="outside",
-                textfont=dict(color="#0B192C", size=12, family="Inter, sans-serif")
+                marker_line_width=1.4
             )
-
-            # Mengatur sumbu hitam tegas, garis putus-putus horizontal, dan latar putih bersih
-            max_y = int(df_bar2["Jumlah"].max()) if len(df_bar2) > 0 else 10
             fig_h.update_layout(
                 plot_bgcolor="#FFFFFF",
                 paper_bgcolor="#FFFFFF",
-                showlegend=False,
-                bargap=0.35,
-                margin=dict(l=55, r=25, t=60, b=65),
+                bargap=0.15,
+                margin=dict(l=55, r=25, t=60, b=55),
                 font=dict(color="#0B192C", family="Inter, sans-serif"),
                 title=dict(
-                    text="<b>Diagram Jumlah Pendaftar per Kategori Keputusan</b>",
+                    text="<b>Sebaran Indeks Defuzzifikasi Centroid</b>",
                     x=0.5,
                     xanchor="center",
                     font=dict(color="#0B192C", size=14)
                 ),
                 xaxis=dict(
-                    title=dict(text="<b>Kategori Keputusan</b>", font=dict(color="#0B192C", size=12)),
+                    title=dict(text="<b>indeks_fuzzy</b>", font=dict(color="#0B192C", size=12)),
                     tickfont=dict(color="#0B192C", size=11),
                     showline=True,
                     linewidth=2,
                     linecolor="#000000",
-                    showgrid=False
+                    showgrid=False,
+                    zeroline=True,
+                    zerolinecolor="#000000",
+                    zerolinewidth=2
                 ),
                 yaxis=dict(
-                    title=dict(text="<b>Banyak Pendaftar</b>", font=dict(color="#0B192C", size=12)),
+                    title=dict(text="<b>count</b>", font=dict(color="#0B192C", size=12)),
                     tickfont=dict(color="#0B192C", size=11),
                     showline=True,
                     linewidth=2,
@@ -312,10 +288,16 @@ if portal.startswith("🌐"):
                     gridcolor="#64748B",
                     gridwidth=1,
                     griddash="dash",
-                    range=[0, max_y + max(5, int(max_y * 0.2))],
                     zeroline=True,
                     zerolinecolor="#000000",
                     zerolinewidth=2
+                ),
+                legend=dict(
+                    font=dict(color="#0B192C", size=11),
+                    title=dict(text="<b>kategori_keputusan</b>", font=dict(color="#0B192C", size=11)),
+                    bgcolor="#FFFFFF",
+                    bordercolor="#CBD5E1",
+                    borderwidth=1
                 )
             )
             st.plotly_chart(fig_h, use_container_width=True, theme=None)
