@@ -9,7 +9,7 @@ import streamlit as st
 from fdss_engine import load_rules, evaluate_applicant
 
 # ==============================================================================
-# KONFIGURASI HALAMAN & TEMA PUTIH BERSIH (LIGHT MODE - KONTRAS TINGGI)
+# KONFIGURASI HALAMAN & TEMA DARK NAVY (DIAGRAM PLOTLY PUTIH BERSIH)
 # ==============================================================================
 st.set_page_config(
     page_title="SPK KIP Kuliah - Universitas Lembah Dempo",
@@ -22,120 +22,84 @@ st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+    .stApp { background-color: #0B192C; color: #F1F5F9; }
 
-    /* Latar Belakang Utama Putih Bersih */
-    .stApp {
-        background-color: #FFFFFF;
-        color: #0B192C;
-    }
-
-    /* Sidebar Abu-Abu Sangat Terang */
+    /* Sidebar */
     section[data-testid="stSidebar"] {
-        background-color: #F8FAFC;
-        border-right: 1px solid #E2E8F0;
+        background-color: #142D4E;
+        border-right: 1px solid #233F61;
     }
-    section[data-testid="stSidebar"] * {
-        color: #0B192C !important;
-    }
+    section[data-testid="stSidebar"] * { color: #F1F5F9 !important; }
 
-    /* Hero Header Navy Elegan */
+    /* Hero Header */
     .hero-header {
-        background: linear-gradient(110deg, #0B192C 0%, #142D4E 55%, #233F61 100%);
+        background: linear-gradient(110deg, #142D4E 0%, #233F61 55%, #304F73 100%);
         padding: 1.8rem 2.2rem;
         border-radius: 16px;
         color: #FFFFFF;
         margin-bottom: 1.4rem;
+        border: 1px solid #304F73;
         border-top: 4px solid #4A90E2;
-        box-shadow: 0 8px 24px rgba(11, 25, 44, 0.12);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
     }
-    .hero-header h1 {
-        font-size: 1.75rem;
-        font-weight: 800;
-        margin: 0 0 0.35rem 0;
-        color: #FFFFFF !important;
-    }
-    .hero-header p {
-        font-size: 0.92rem;
-        color: #E2E8F0 !important;
-        margin: 0;
-    }
+    .hero-header h1 { font-size: 1.75rem; font-weight: 800; margin: 0 0 0.35rem 0; color: #FFFFFF !important; }
+    .hero-header p { font-size: 0.92rem; color: #CBD5E1 !important; margin: 0; }
 
     .realtime-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(74, 144, 226, 0.22);
-        border: 1px solid #4A90E2;
-        color: #DBEAFE !important;
-        padding: 4px 14px;
-        border-radius: 999px;
-        font-size: 0.74rem;
-        font-weight: 600;
-        margin-bottom: 0.7rem;
+        display: inline-flex; align-items: center; gap: 8px;
+        background: rgba(74, 144, 226, 0.16); border: 1px solid #4A90E2;
+        color: #93C5FD; padding: 4px 14px; border-radius: 999px;
+        font-size: 0.74rem; font-weight: 600; margin-bottom: 0.7rem;
     }
 
-    /* KPI Card Putih dengan Shadow Halus */
+    /* KPI Card */
     .kpi-card {
-        background: #FFFFFF;
-        padding: 1.25rem;
-        border-radius: 14px;
-        border: 1px solid #E2E8F0;
-        border-top: 4px solid #4A90E2;
-        box-shadow: 0 4px 12px rgba(11, 25, 44, 0.06);
+        background: #142D4E; padding: 1.25rem; border-radius: 14px;
+        border: 1px solid #233F61; border-top: 4px solid #4A90E2;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.2);
     }
-    .kpi-card span {
-        font-size: 0.73rem;
-        font-weight: 700;
-        color: #475569 !important;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-    }
-    .kpi-card h2 {
-        font-size: 1.9rem;
-        font-weight: 800;
-        margin: 0.3rem 0 0 0;
-        color: #0B192C !important;
-    }
+    .kpi-card span { font-size: 0.73rem; font-weight: 600; color: #94A3B8 !important; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-card h2 { font-size: 1.9rem; font-weight: 800; margin: 0.3rem 0 0 0; color: #FFFFFF !important; }
 
-    /* Semua Teks & Label Hitam Tajam */
+    /* Semua Heading, Label Formulir & Teks Umum */
     h1, h2, h3, h4, h5, h6,
     label, [data-testid="stWidgetLabel"] p,
     [data-testid="stMarkdownContainer"] p,
     [data-testid="stCaptionContainer"] {
-        color: #0B192C !important;
+        color: #F1F5F9 !important;
     }
 
-    /* Form Container Putih Terang */
-    [data-testid="stForm"] {
-        background-color: #F8FAFC;
-        border: 1px solid #CBD5E1 !important;
-        border-radius: 14px;
-        padding: 1.5rem;
-    }
-
-    /* Kotak Input & Dropdown */
+    /* Input Box & Selectbox */
     .stTextInput input, .stNumberInput input {
-        background-color: #FFFFFF !important;
-        color: #0B192C !important;
-        border: 1px solid #CBD5E1 !important;
+        background-color: #142D4E !important;
+        color: #FFFFFF !important;
+        border: 1px solid #304F73 !important;
         border-radius: 8px !important;
     }
     div[data-baseweb="select"] > div {
-        background-color: #FFFFFF !important;
-        color: #0B192C !important;
-        border: 1px solid #CBD5E1 !important;
+        background-color: #142D4E !important;
+        color: #FFFFFF !important;
+        border: 1px solid #304F73 !important;
         border-radius: 8px !important;
     }
     div[data-baseweb="select"] span,
     div[data-baseweb="select"] svg {
-        color: #0B192C !important;
-        fill: #0B192C !important;
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
     }
 
-    /* Tombol Biru Cerah dengan Teks Putih */
+    /* Form Container */
+    [data-testid="stForm"] {
+        background-color: #0F223A;
+        border: 1px solid #233F61 !important;
+        border-radius: 14px;
+        padding: 1.5rem;
+    }
+
+    /* Tombol Biasa & Tombol Submit Form */
     .stButton > button,
     [data-testid="stFormSubmitButton"] > button {
-        background-color: #142D4E !important;
+        background-color: #4A90E2 !important;
         color: #FFFFFF !important;
         border: none !important;
         border-radius: 10px !important;
@@ -150,30 +114,25 @@ st.markdown("""
     }
     .stButton > button:hover,
     [data-testid="stFormSubmitButton"] > button:hover {
-        background-color: #4A90E2 !important;
+        background-color: #357ABD !important;
         color: #FFFFFF !important;
     }
 
     /* Tabs */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: #F1F5F9;
-        padding: 6px;
-        border-radius: 12px;
-        border: 1px solid #E2E8F0;
+        gap: 8px; background-color: #142D4E; padding: 6px;
+        border-radius: 12px; border: 1px solid #233F61;
     }
     .stTabs [data-baseweb="tab"] {
         background: transparent !important;
-        color: #334155 !important;
-        border-radius: 8px;
-        font-weight: 600;
-        padding: 8px 16px;
+        color: #CBD5E1 !important;
+        border-radius: 8px; font-weight: 600; padding: 8px 16px;
     }
     .stTabs [data-baseweb="tab"] p {
-        color: #334155 !important;
+        color: #CBD5E1 !important;
     }
     .stTabs [aria-selected="true"] {
-        background-color: #142D4E !important;
+        background-color: #4A90E2 !important;
         color: #FFFFFF !important;
     }
     .stTabs [aria-selected="true"] p {
@@ -217,7 +176,7 @@ with st.sidebar:
     st.caption(f"Update Aturan Terakhir:\n{cfg.get('last_updated', '-')}")
 
 # ==============================================================================
-# PORTAL 1: PUBLIK & TRANSPARANSI HASIL
+# PORTAL 1: PUBLIK & TRANSPARANSI HASIL (DIAGRAM PUTIH BERSIH)
 # ==============================================================================
 if portal.startswith("🌐"):
     conn = get_db()
@@ -238,8 +197,8 @@ if portal.startswith("🌐"):
     c1, c2, c3, c4 = st.columns(4)
     c1.markdown(f"<div class='kpi-card'><span>Total Pendaftar</span><h2>{total_n}</h2></div>", unsafe_allow_html=True)
     c2.markdown(f"<div class='kpi-card' style='border-top-color:#5DADE2;'><span>Sangat Layak</span><h2>{sl_n}</h2></div>", unsafe_allow_html=True)
-    c3.markdown(f"<div class='kpi-card' style='border-top-color:#142D4E;'><span>Layak</span><h2>{l_n}</h2></div>", unsafe_allow_html=True)
-    c4.markdown(f"<div class='kpi-card' style='border-top-color:#233F61;'><span>Rata-rata Fuzzy</span><h2>{avg_f:.3f}</h2></div>", unsafe_allow_html=True)
+    c3.markdown(f"<div class='kpi-card' style='border-top-color:#304F73;'><span>Layak</span><h2>{l_n}</h2></div>", unsafe_allow_html=True)
+    c4.markdown(f"<div class='kpi-card' style='border-top-color:#93C5FD;'><span>Rata-rata Fuzzy</span><h2>{avg_f:.3f}</h2></div>", unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
     t1, t2 = st.tabs(["📊 Distribusi Keputusan FDSS", "🔎 Cek Status Kelulusan (NIK Dimasking)"])
