@@ -2,14 +2,15 @@ import os
 import json
 import shutil
 import sqlite3
-import hashlib
 from datetime import datetime
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 from fdss_engine import load_rules, evaluate_applicant
 
-# KONFIGURASI HALAMAN & TEMA MODERN DARK NAVY / SLATE BLUE
+# ==============================================================================
+# KONFIGURASI HALAMAN & TEMA MODERN DARK NAVY (KONTRAS TINGGI & TERBACA JELAS)
+# ==============================================================================
 st.set_page_config(
     page_title="SPK KIP Kuliah - Universitas Lembah Dempo",
     page_icon="🎓",
@@ -21,14 +22,16 @@ st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
-    .stApp { background-color: #0B192C; color: #E2E8F0; }
+    .stApp { background-color: #0B192C; color: #F1F5F9; }
 
+    /* Sidebar */
     section[data-testid="stSidebar"] {
         background-color: #142D4E;
         border-right: 1px solid #233F61;
     }
-    section[data-testid="stSidebar"] * { color: #E2E8F0 !important; }
+    section[data-testid="stSidebar"] * { color: #F1F5F9 !important; }
 
+    /* Hero Header */
     .hero-header {
         background: linear-gradient(110deg, #142D4E 0%, #233F61 55%, #304F73 100%);
         padding: 1.8rem 2.2rem;
@@ -39,8 +42,8 @@ st.markdown("""
         border-top: 4px solid #4A90E2;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
     }
-    .hero-header h1 { font-size: 1.75rem; font-weight: 800; margin: 0 0 0.35rem 0; color: #FFFFFF; }
-    .hero-header p { font-size: 0.92rem; color: #CBD5E1; margin: 0; }
+    .hero-header h1 { font-size: 1.75rem; font-weight: 800; margin: 0 0 0.35rem 0; color: #FFFFFF !important; }
+    .hero-header p { font-size: 0.92rem; color: #CBD5E1 !important; margin: 0; }
 
     .realtime-pill {
         display: inline-flex; align-items: center; gap: 8px;
@@ -49,20 +52,92 @@ st.markdown("""
         font-size: 0.74rem; font-weight: 600; margin-bottom: 0.7rem;
     }
 
+    /* KPI Card */
     .kpi-card {
         background: #142D4E; padding: 1.25rem; border-radius: 14px;
         border: 1px solid #233F61; border-top: 4px solid #4A90E2;
         box-shadow: 0 6px 18px rgba(0,0,0,0.2);
     }
-    .kpi-card span { font-size: 0.73rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-card span { font-size: 0.73rem; font-weight: 600; color: #94A3B8 !important; text-transform: uppercase; letter-spacing: 0.05em; }
     .kpi-card h2 { font-size: 1.9rem; font-weight: 800; margin: 0.3rem 0 0 0; color: #FFFFFF !important; }
 
+    /* Semua Heading, Label Formulir & Teks Umum */
+    h1, h2, h3, h4, h5, h6,
+    label, [data-testid="stWidgetLabel"] p,
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stCaptionContainer"] {
+        color: #F1F5F9 !important;
+    }
+
+    /* Input Box & Selectbox */
+    .stTextInput input, .stNumberInput input {
+        background-color: #142D4E !important;
+        color: #FFFFFF !important;
+        border: 1px solid #304F73 !important;
+        border-radius: 8px !important;
+    }
+    div[data-baseweb="select"] > div {
+        background-color: #142D4E !important;
+        color: #FFFFFF !important;
+        border: 1px solid #304F73 !important;
+        border-radius: 8px !important;
+    }
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] svg {
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
+    }
+
+    /* Form Container */
+    [data-testid="stForm"] {
+        background-color: #0F223A;
+        border: 1px solid #233F61 !important;
+        border-radius: 14px;
+        padding: 1.5rem;
+    }
+
+    /* Tombol Biasa & Tombol Submit Form */
+    .stButton > button,
+    [data-testid="stFormSubmitButton"] > button {
+        background-color: #4A90E2 !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        padding: 0.65rem 1.2rem !important;
+        transition: 0.2s ease;
+    }
+    .stButton > button p,
+    [data-testid="stFormSubmitButton"] > button p {
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+    }
+    .stButton > button:hover,
+    [data-testid="stFormSubmitButton"] > button:hover {
+        background-color: #357ABD !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Tabs */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px; background-color: #142D4E; padding: 6px;
         border-radius: 12px; border: 1px solid #233F61;
     }
-    .stTabs [data-baseweb="tab"] { background: transparent; color: #CBD5E1; border-radius: 8px; font-weight: 600; padding: 8px 16px; }
-    .stTabs [aria-selected="true"] { background-color: #4A90E2 !important; color: #FFFFFF !important; }
+    .stTabs [data-baseweb="tab"] {
+        background: transparent !important;
+        color: #CBD5E1 !important;
+        border-radius: 8px; font-weight: 600; padding: 8px 16px;
+    }
+    .stTabs [data-baseweb="tab"] p {
+        color: #CBD5E1 !important;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #4A90E2 !important;
+        color: #FFFFFF !important;
+    }
+    .stTabs [aria-selected="true"] p {
+        color: #FFFFFF !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -100,6 +175,9 @@ with st.sidebar:
     st.markdown("---")
     st.caption(f"Update Aturan Terakhir:\n{cfg.get('last_updated', '-')}")
 
+# ==============================================================================
+# PORTAL 1: PUBLIK & TRANSPARANSI HASIL
+# ==============================================================================
 if portal.startswith("🌐"):
     conn = get_db()
     df_pub = pd.read_sql_query("""
@@ -129,15 +207,36 @@ if portal.startswith("🌐"):
         with col_g1:
             kc = df_pub["kategori_keputusan"].value_counts().reset_index()
             kc.columns = ["Kategori", "Jumlah"]
-            fig_b = px.bar(kc, x="Jumlah", y="Kategori", orientation="h", color="Kategori",
-                           color_discrete_sequence=["#4A90E2", "#5DADE2", "#304F73", "#233F61", "#EF4444"],
-                           template="plotly_dark", text="Jumlah", title="Distribusi Kategori Keputusan")
-            fig_b.update_layout(plot_bgcolor="#142D4E", paper_bgcolor="#142D4E", showlegend=False)
+            fig_b = px.bar(
+                kc, x="Jumlah", y="Kategori", orientation="h", color="Kategori",
+                color_discrete_sequence=["#4A90E2", "#5DADE2", "#304F73", "#233F61", "#EF4444"],
+                template="plotly_dark", text="Jumlah", title="Distribusi Kategori Keputusan"
+            )
+            fig_b.update_layout(
+                plot_bgcolor="#142D4E",
+                paper_bgcolor="#142D4E",
+                showlegend=False,
+                font=dict(color="#F1F5F9"),
+                title_font=dict(color="#FFFFFF", size=15),
+                xaxis=dict(color="#E2E8F0", gridcolor="#233F61"),
+                yaxis=dict(color="#E2E8F0", gridcolor="#233F61")
+            )
+            fig_b.update_traces(textfont=dict(color="#FFFFFF"))
             st.plotly_chart(fig_b, use_container_width=True)
         with col_g2:
-            fig_h = px.histogram(df_pub, x="indeks_fuzzy", color="kategori_keputusan", nbins=18,
-                                 template="plotly_dark", title="Sebaran Indeks Defuzzifikasi Centroid")
-            fig_h.update_layout(plot_bgcolor="#142D4E", paper_bgcolor="#142D4E")
+            fig_h = px.histogram(
+                df_pub, x="indeks_fuzzy", color="kategori_keputusan", nbins=18,
+                template="plotly_dark", title="Sebaran Indeks Defuzzifikasi Centroid"
+            )
+            fig_h.update_layout(
+                plot_bgcolor="#142D4E",
+                paper_bgcolor="#142D4E",
+                font=dict(color="#F1F5F9"),
+                title_font=dict(color="#FFFFFF", size=15),
+                xaxis=dict(color="#E2E8F0", gridcolor="#233F61"),
+                yaxis=dict(color="#E2E8F0", gridcolor="#233F61"),
+                legend=dict(font=dict(color="#F1F5F9"), title=dict(font=dict(color="#FFFFFF")))
+            )
             st.plotly_chart(fig_h, use_container_width=True)
     with t2:
         q = st.text_input("Masukkan Nomor Pendaftaran (contoh: KIP2026-0001):")
@@ -149,6 +248,9 @@ if portal.startswith("🌐"):
                 res_q["nik"] = res_q["nik"].apply(mask_nik)
                 st.dataframe(res_q[["no_pendaftaran", "nik", "nama_siswa", "prodi", "peringkat", "indeks_fuzzy", "kategori_keputusan"]], use_container_width=True, hide_index=True)
 
+# ==============================================================================
+# PORTAL 2: CALON PENDAFTAR
+# ==============================================================================
 elif portal.startswith("📝"):
     st.subheader("📝 Formulir Pendaftaran Mandiri & Evaluasi Real-Time FDSS")
     with st.form("form_daftar"):
@@ -184,6 +286,9 @@ elif portal.startswith("📝"):
         res = evaluate_applicant(payload, cfg)
         st.success(f"Hasil Evaluasi Real-Time: **Indeks Fuzzy = {res['Indeks_Fuzzy']}** | Kategori: **{res['Kategori_Keputusan']}** | Skor Pakar: **{res['Skor_Pakar']}**")
 
+# ==============================================================================
+# PORTAL 3: OPERATOR KEMAHASISWAAN
+# ==============================================================================
 elif portal.startswith("📋"):
     st.subheader("📋 Portal Operator Kemahasiswaan & Simulasi What-If Analysis")
     conn = get_db()
@@ -203,6 +308,9 @@ elif portal.startswith("📋"):
 
     st.dataframe(df_op, use_container_width=True, hide_index=True)
 
+# ==============================================================================
+# PORTAL 4: ADMINISTRATOR UTAMA
+# ==============================================================================
 elif portal.startswith("🛡️"):
     st.subheader("🛡️ Portal Administrator Utama & Editor Aturan (Auto-Backup)")
     c1, c2 = st.columns(2)
